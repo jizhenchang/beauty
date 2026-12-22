@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中医美容</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f1e8;color:#3a3226;padding-bottom:70px}
+.header{background:linear-gradient(135deg,#2d5a3d,#1e3d2a);color:#fff;padding:24px 20px;text-align:center}
+.header h1{font-size:22px;margin-bottom:4px}
+.header p{font-size:13px;opacity:.85}
+.back{position:absolute;left:16px;top:20px;color:#fff;font-size:15px;cursor:pointer}
+.view{padding:16px}
+.entry{background:#fff;border-radius:14px;padding:24px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer}
+.entry .t{font-size:20px;font-weight:700;color:#2d5a3d}
+.entry .d{font-size:13px;color:#8a7f6d;margin-top:6px}
+.entry .arr{float:right;color:#c8a84e;font-size:18px}
+.section-title{font-size:16px;font-weight:700;color:#2d5a3d;margin:16px 4px 10px}
+.q{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.q .qt{font-size:16px;font-weight:600;margin-bottom:10px}
+.q .opt{display:block;padding:10px 12px;margin:6px 0;border:1.5px solid #e0d8c8;border-radius:10px;font-size:14px;cursor:pointer}
+.q .opt.sel{border-color:#2d5a3d;background:#eef5ef}
+.submit{display:block;width:100%;padding:14px;background:#2d5a3d;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:700;margin-top:14px;cursor:pointer}
+.result-card{background:#fff;border-radius:14px;padding:24px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.result-card .rn{font-size:26px;font-weight:900;color:#2d5a3d}
+.result-card .rf{font-size:14px;color:#6b5a3a;margin:12px 0;line-height:1.6}
+.result-card .rb{font-size:14px;color:#333;margin:12px 0;line-height:1.6;text-align:left}
+.result-card .rp{font-size:13px;color:#c0392b;margin-top:10px;text-align:left}
+.problem{background:#fff;border-radius:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden}
+.problem-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.problem-head .name{font-size:17px;font-weight:600}
+.problem-head .arrow{color:#2d5a3d;font-size:14px;transition:.2s}
+.problem.open .arrow{transform:rotate(90deg)}
+.problem-desc{padding:0 18px 12px;font-size:13px;color:#8a7f6d}
+.acupoints{display:none;padding:0 18px 16px}
+.problem.open .acupoints{display:block}
+.acu{background:#faf7f0;border-radius:10px;padding:12px;margin-bottom:10px;border-left:3px solid #c8a84e}
+.acu-name{font-weight:700;font-size:15px;color:#2d5a3d}
+.acu-meridian{font-size:12px;color:#c8a84e;margin-left:6px}
+.row{font-size:13px;margin-top:5px;line-height:1.5}
+.row b{color:#6b5a3a}
+.caution{font-size:12px;color:#c0392b;margin-top:5px}
+.placeholder{background:#fff;border-radius:14px;padding:40px 20px;text-align:center;color:#a89a80;font-size:15px}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px;font-size:11px;color:#a89a80;text-align:center;border-top:1px solid #eee}
+</style>
+</head>
+<body>
+<div class="header">
+  <span class="back" id="back" style="display:none">‹ 返回</span>
+  <h1 id="h-title">中医美容</h1>
+  <p id="h-sub">体质 · 皮肤 · 护理</p>
+</div>
+
+<div class="view" id="view-home">
+  <div class="entry" id="entry-quiz"><span class="arr">›</span><div class="t">中医体质测评</div><div class="d">9 题测出你的体质,给你专属美容建议</div></div>
+  <div class="entry" id="entry-skin"><span class="arr">›</span><div class="t">皮肤问题</div><div class="d">长痘/长斑/出油?查该按哪个穴位</div></div>
+  <div class="entry" id="entry-care"><span class="arr">›</span><div class="t">日常护理</div><div class="d">面部穴位按摩,日常保养</div></div>
+  <div class="entry" id="entry-record"><span class="arr">›</span><div class="t">我的记录</div><div class="d">我的体质、收藏、护理记录</div></div>
+</div>
+
+<div class="view" id="view-quiz" style="display:none"><div id="quiz-box"></div></div>
+<div class="view" id="view-skin" style="display:none"><div id="skin-box"></div></div>
+<div class="view" id="view-care" style="display:none"><div id="care-box"></div></div>
+<div class="view" id="view-record" style="display:none"><div id="record-box"></div></div>
+
+<div class="footer">本内容仅供养生科普参考,不构成医疗建议;穴位按摩仅作日常保健,如有皮肤/健康问题请就医。</div>
+<script>
+var QUESTIONS = [{"id": 1, "text": "你怕冷还是怕热?", "options": [{"text": "明显怕冷,手脚容易凉", "tend": ["阳虚质"]}, {"text": "明显怕热,爱出汗", "tend": ["阴虚质", "湿热质"]}, {"text": "怕冷怕热都不明显", "tend": ["平和质"]}, {"text": "又怕冷又怕热", "tend": ["气虚质"]}]}, {"id": 2, "text": "你的皮肤偏油还是偏干?", "options": [{"text": "偏干,容易起皮", "tend": ["阴虚质", "血瘀质"]}, {"text": "偏油,爱出油", "tend": ["湿热质", "痰湿质"]}, {"text": "中性,不油不干", "tend": ["平和质"]}, {"text": "敏感,容易泛红", "tend": ["特禀质"]}]}, {"id": 3, "text": "你的精力怎么样?", "options": [{"text": "容易累,说话没力气", "tend": ["气虚质"]}, {"text": "精力充沛", "tend": ["平和质"]}, {"text": "总觉得困重、睡不醒", "tend": ["痰湿质"]}]}, {"id": 4, "text": "你容易有哪种皮肤问题?", "options": [{"text": "爱长痘、口苦", "tend": ["湿热质"]}, {"text": "爱长斑、面色暗", "tend": ["血瘀质"]}, {"text": "容易过敏、起疹", "tend": ["特禀质"]}, {"text": "皮肤问题很少", "tend": ["平和质"]}]}, {"id": 5, "text": "你的面色通常怎样?", "options": [{"text": "偏白、没血色", "tend": ["气虚质", "阳虚质"]}, {"text": "偏红、泛油光", "tend": ["湿热质"]}, {"text": "偏暗、发黄、易长黄褐斑", "tend": ["血瘀质", "气郁质"]}, {"text": "红润有光泽", "tend": ["平和质"]}]}, {"id": 6, "text": "你的情绪状态?", "options": [{"text": "容易焦虑、爱叹气", "tend": ["气郁质"]}, {"text": "情绪平稳", "tend": ["平和质"]}, {"text": "容易烦躁、上火", "tend": ["阴虚质", "湿热质"]}]}, {"id": 7, "text": "你的睡眠怎么样?", "options": [{"text": "入睡难、多梦", "tend": ["阴虚质", "血瘀质"]}, {"text": "睡眠很好", "tend": ["平和质"]}, {"text": "睡不醒、醒后困重", "tend": ["痰湿质"]}]}, {"id": 8, "text": "你的大便情况?", "options": [{"text": "偏稀、不成形", "tend": ["阳虚质", "气虚质"]}, {"text": "偏干、便秘", "tend": ["阴虚质"]}, {"text": "黏腻、冲不干净", "tend": ["湿热质"]}, {"text": "正常", "tend": ["平和质"]}]}, {"id": 9, "text": "你平时喝水的情况?", "options": [{"text": "不爱喝水,口不渴", "tend": ["阳虚质", "痰湿质"]}, {"text": "总想喝水,口干", "tend": ["阴虚质"]}, {"text": "正常", "tend": ["平和质"]}]}];
+var CONS_RESULT = [{"name": "平和质", "feature": "阴阳气血调和,体态适中、面色红润、精力充沛", "beauty": "体质最均衡,保持规律作息、均衡饮食即可,重点在'维持'而非'纠偏'", "problems": []}, {"name": "气虚质", "feature": "容易累、气短懒言、面色萎黄", "beauty": "补气养血,少熬夜、别过度消耗;护肤重点在'提气色',可多按足三里、三阴交", "problems": ["气色差/暗沉"]}, {"name": "阳虚质", "feature": "怕冷、手脚凉、面色偏白", "beauty": "温阳保暖,少碰寒凉;护肤注意保暖与促进循环,可多按足三里", "problems": ["气色差/暗沉", "面部浮肿"]}, {"name": "阴虚质", "feature": "怕热、口干、皮肤偏干", "beauty": "滋阴润燥,重点保湿;少熬夜、少吃辛辣,多按三阴交", "problems": ["干燥起皮", "皱纹"]}, {"name": "痰湿质", "feature": "困重、皮肤偏油、体型偏胖", "beauty": "化痰祛湿、控油,多运动排湿;可多按阴陵泉、足三里", "problems": ["痘痘/痤疮", "面部浮肿", "出油"]}, {"name": "湿热质", "feature": "易长痘、口苦、皮肤油光", "beauty": "清热祛湿、控痘,饮食清淡;可多按合谷、曲池、内庭", "problems": ["痘痘/痤疮", "出油"]}, {"name": "血瘀质", "feature": "面色晦暗、易长斑", "beauty": "活血化瘀、淡斑,多做面部按摩促循环;可多按血海、太冲、三阴交", "problems": ["色斑/黄褐斑", "黑眼圈/眼袋"]}, {"name": "气郁质", "feature": "易焦虑、爱叹气、情绪低落", "beauty": "疏肝解郁、保持心情舒畅;可多按太冲、印堂", "problems": ["色斑/黄褐斑", "气色差/暗沉"]}, {"name": "特禀质", "feature": "易过敏、皮肤敏感", "beauty": "温和护肤、抗敏为主,避免刺激性产品;穴位按摩也宜轻柔", "problems": ["敏感泛红"]}];
+var SKIN = [{"id": "acne", "name": "痘痘/痤疮", "desc": "多因肺胃积热,可按摩清热穴位辅助调理", "acupoints": [{"name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处,第一、二掌骨之间", "method": "拇指按揉 1-2 分钟", "effect": "面口合谷收,头面疾患要穴,辅助祛痘", "caution": "孕妇忌按(有下胎作用)"}, {"name": "曲池", "meridian": "手阳明大肠经", "location": "屈肘,肘横纹外侧端", "method": "按揉 1-2 分钟", "effect": "清热,用于面部热性痘痘", "caution": "皮肤破损处不按"}, {"name": "内庭", "meridian": "足阳明胃经", "location": "足背第二、三趾间缝纹端", "method": "按揉 1 分钟", "effect": "清胃火,改善胃热引起的面部痤疮", "caution": "皮肤破损处不按"}]}, {"id": "wrinkle", "name": "皱纹(法令纹/抬头纹/鱼尾纹)", "desc": "局部穴位按摩可舒缓面部肌肉、促进循环", "acupoints": [{"name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "缓解鱼尾纹、眼疲劳", "caution": "轻柔按揉,勿用力按压"}, {"name": "印堂", "meridian": "经外奇穴", "location": "两眉之间正中", "method": "向上推按 1 分钟", "effect": "缓解抬头纹、川字纹", "caution": "一般安全"}, {"name": "迎香", "meridian": "手阳明大肠经", "location": "鼻翼外缘中点旁,鼻唇沟中", "method": "按揉 1 分钟", "effect": "舒缓法令纹起点", "caution": "一般安全"}, {"name": "地仓", "meridian": "足阳明胃经", "location": "口角外侧约半指宽处", "method": "按揉 1 分钟", "effect": "缓解口角纹", "caution": "一般安全"}, {"name": "颊车", "meridian": "足阳明胃经", "location": "下颌角前上方,咬牙时咬肌隆起处", "method": "按揉 1 分钟", "effect": "舒缓面颊与法令纹", "caution": "一般安全"}]}, {"id": "spot", "name": "色斑/黄褐斑", "desc": "多与肝郁、血瘀相关,可活血疏肝调理", "acupoints": [{"name": "血海", "meridian": "足太阴脾经", "location": "屈膝,髌骨内上缘上 2 寸", "method": "按揉 2 分钟", "effect": "活血养血,改善色斑、面色萎黄", "caution": "孕妇慎按"}, {"name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2-3 分钟", "effect": "调肝脾肾,女性美容要穴", "caution": "孕妇忌按(活血,易致流产)"}, {"name": "太冲", "meridian": "足厥阴肝经", "location": "足背第一、二跖骨结合部前方凹陷", "method": "按揉 1-2 分钟", "effect": "疏肝解郁,改善肝郁气滞型黄褐斑", "caution": "孕妇慎按"}]}, {"id": "darkcircle", "name": "黑眼圈/眼袋", "desc": "眼周穴位加补肾,改善局部循环与肾虚", "acupoints": [{"name": "攒竹", "meridian": "足太阳膀胱经", "location": "眉头凹陷处", "method": "按揉 1 分钟", "effect": "缓解眼周疲劳、黑眼圈", "caution": "轻柔,勿压眼球"}, {"name": "睛明", "meridian": "足太阳膀胱经", "location": "内眼角稍上方凹陷处", "method": "轻按 1 分钟(勿压眼球)", "effect": "缓解黑眼圈、眼袋", "caution": "轻柔,勿压眼球"}, {"name": "四白", "meridian": "足阳明胃经", "location": "瞳孔直下,眶下孔凹陷处", "method": "轻按 1 分钟", "effect": "改善眼袋、面颊循环", "caution": "轻柔,眼周勿用力"}, {"name": "肾俞", "meridian": "足太阳膀胱经", "location": "腰部第二腰椎棘突下旁开 1.5 寸", "method": "搓揉 2 分钟", "effect": "补肾,改善肾虚型黑眼圈", "caution": "孕妇慎用腰部穴位"}]}, {"id": "swelling", "name": "面部浮肿", "desc": "健脾利水,改善水湿停聚", "acupoints": [{"name": "水分", "meridian": "任脉", "location": "腹部,脐上 1 寸", "method": "轻按 1-2 分钟", "effect": "利水消肿", "caution": "孕妇忌按;饭后半小时内不按"}, {"name": "阴陵泉", "meridian": "足太阴脾经", "location": "小腿内侧,胫骨内侧髁下缘凹陷", "method": "按揉 2 分钟", "effect": "健脾利水,改善浮肿", "caution": "一般安全"}, {"name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2-3 分钟", "effect": "健脾胃,促进水湿运化", "caution": "孕妇避免强刺激"}]}, {"id": "dull", "name": "气色差/暗沉", "desc": "补气血、调和肝脾,改善整体面色", "acupoints": [{"name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2-3 分钟", "effect": "补气血、健脾胃,美容抗衰要穴", "caution": "孕妇避免强刺激"}, {"name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2-3 分钟", "effect": "调肝脾肾,改善肤色", "caution": "孕妇忌按(活血,易致流产)"}, {"name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处", "method": "按揉 1-2 分钟", "effect": "调和气血,提亮面色", "caution": "孕妇忌按(有下胎作用)"}, {"name": "太冲", "meridian": "足厥阴肝经", "location": "足背第一、二跖骨结合部前凹陷", "method": "按揉 1-2 分钟", "effect": "疏肝,气血调和则面色好", "caution": "孕妇慎按"}]}, {"id": "dry", "name": "干燥起皮", "desc": "多因阴虚、津液不足、血虚生燥,宜滋阴养血润肤", "acupoints": [{"name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2-3 分钟", "effect": "滋阴养血,女性美容要穴,润肤", "caution": "孕妇忌按(活血,易致流产)"}, {"name": "太溪", "meridian": "足少阴肾经", "location": "内踝与跟腱之间凹陷处", "method": "按揉 2 分钟", "effect": "补肾阴,肾主水,皮肤得润", "caution": "一般安全"}, {"name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2-3 分钟", "effect": "补气血,气血足则皮肤润泽", "caution": "孕妇避免强刺激"}]}, {"id": "oily", "name": "出油", "desc": "多因湿热、痰湿、脾胃积热,宜清热祛湿控油", "acupoints": [{"name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处", "method": "按揉 1-2 分钟", "effect": "面口合谷收,清热,控油", "caution": "孕妇忌按(有下胎作用)"}, {"name": "曲池", "meridian": "手阳明大肠经", "location": "屈肘,肘横纹外侧端", "method": "按揉 1-2 分钟", "effect": "清热,改善油性皮肤", "caution": "皮肤破损处不按"}, {"name": "内庭", "meridian": "足阳明胃经", "location": "足背第二、三趾间缝纹端", "method": "按揉 1 分钟", "effect": "清胃火,控油", "caution": "皮肤破损处不按"}, {"name": "阴陵泉", "meridian": "足太阴脾经", "location": "小腿内侧,胫骨内侧髁下缘凹陷", "method": "按揉 2 分钟", "effect": "健脾利湿,改善湿盛出油", "caution": "一般安全"}]}, {"id": "sensitive", "name": "敏感泛红", "desc": "多因血热、风热、肺卫不固,宜清热凉血、温和养护", "acupoints": [{"name": "曲池", "meridian": "手阳明大肠经", "location": "屈肘,肘横纹外侧端", "method": "按揉 1-2 分钟", "effect": "清热凉血,缓解泛红", "caution": "皮肤破损处不按"}, {"name": "血海", "meridian": "足太阴脾经", "location": "屈膝,髌骨内上缘上 2 寸", "method": "按揉 2 分钟", "effect": "凉血养血,缓解血热泛红", "caution": "孕妇慎按"}, {"name": "太冲", "meridian": "足厥阴肝经", "location": "足背第一、二跖骨结合部前方凹陷", "method": "按揉 1-2 分钟", "effect": "疏肝清肝热,缓解敏感", "caution": "孕妇慎按"}]}];
+var CARE = [{"name": "全脸提拉", "time": "晚间", "duration": "约 4 分钟", "direction": "从下往上,顺面部向上走", "steps": [{"order": 1, "name": "颊车", "meridian": "足阳明胃经", "location": "下颌角前上方,咬牙时咬肌隆起处", "method": "按揉 1 分钟", "effect": "下颌线起点,向上提拉紧致", "caution": "一般安全"}, {"order": 2, "name": "地仓", "meridian": "足阳明胃经", "location": "口角外侧约半指宽处", "method": "按揉 1 分钟", "effect": "口角向上提,改善嘴角下垂", "caution": "一般安全"}, {"order": 3, "name": "迎香", "meridian": "手阳明大肠经", "location": "鼻翼外缘中点旁,鼻唇沟中", "method": "按揉 1 分钟", "effect": "法令纹起点,顺纹向上推", "caution": "一般安全"}, {"order": 4, "name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "收尾,舒缓全脸", "caution": "轻柔,勿用力按压"}]}, {"name": "眼周护理", "time": "晚间", "duration": "约 4 分钟", "direction": "从内到外,顺眼周走", "steps": [{"order": 1, "name": "攒竹", "meridian": "足太阳膀胱经", "location": "眉头凹陷处", "method": "按揉 1 分钟", "effect": "眉头,舒缓眼疲劳", "caution": "轻柔,勿压眼球"}, {"order": 2, "name": "睛明", "meridian": "足太阳膀胱经", "location": "内眼角稍上方凹陷处", "method": "轻按 1 分钟", "effect": "内眼角,缓解黑眼圈", "caution": "轻柔,勿压眼球"}, {"order": 3, "name": "四白", "meridian": "足阳明胃经", "location": "瞳孔直下,眶下孔凹陷处", "method": "轻按 1 分钟", "effect": "眼下,改善眼袋", "caution": "轻柔,眼周勿用力"}, {"order": 4, "name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "外眼角,舒缓鱼尾纹", "caution": "轻柔,勿用力按压"}]}, {"name": "额头舒缓", "time": "随时", "duration": "约 3 分钟", "direction": "从中间向两侧", "steps": [{"order": 1, "name": "印堂", "meridian": "经外奇穴", "location": "两眉之间正中", "method": "向上推按 1 分钟", "effect": "额头正中,舒缓川字纹", "caution": "一般安全"}, {"order": 2, "name": "攒竹", "meridian": "足太阳膀胱经", "location": "眉头凹陷处", "method": "按揉 1 分钟", "effect": "眉头,舒缓抬头纹", "caution": "轻柔,勿压眼球"}, {"order": 3, "name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "额头两侧,放松", "caution": "轻柔,勿用力按压"}]}, {"name": "法令纹淡化", "time": "随时", "duration": "约 3 分钟", "direction": "顺法令纹向上", "steps": [{"order": 1, "name": "迎香", "meridian": "手阳明大肠经", "location": "鼻翼外缘中点旁,鼻唇沟中", "method": "顺纹向上推按 1 分钟", "effect": "法令纹起点", "caution": "一般安全"}, {"order": 2, "name": "地仓", "meridian": "足阳明胃经", "location": "口角外侧约半指宽处", "method": "顺纹向上推按 1 分钟", "effect": "法令纹中段", "caution": "一般安全"}, {"order": 3, "name": "颊车", "meridian": "足阳明胃经", "location": "下颌角前上方,咬牙时咬肌隆起处", "method": "按揉 1 分钟", "effect": "法令纹末端,舒缓", "caution": "一般安全"}]}, {"name": "晨起消水肿", "time": "早晨", "duration": "约 5 分钟", "direction": "先躯干利水,再四肢", "steps": [{"order": 1, "name": "水分", "meridian": "任脉", "location": "腹部,脐上 1 寸", "method": "轻按 1-2 分钟", "effect": "利水消肿的总开关", "caution": "孕妇忌按;饭后半小时内不按"}, {"order": 2, "name": "阴陵泉", "meridian": "足太阴脾经", "location": "小腿内侧,胫骨内侧髁下缘凹陷", "method": "按揉 2 分钟", "effect": "健脾利水", "caution": "一般安全"}, {"order": 3, "name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2 分钟", "effect": "健脾胃,促水湿运化", "caution": "孕妇避免强刺激"}]}, {"name": "亮肤提气色", "time": "早晨/日间", "duration": "约 5 分钟", "direction": "从手到腿,补气血", "steps": [{"order": 1, "name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处", "method": "按揉 1-2 分钟", "effect": "面口合谷收,提亮面色", "caution": "孕妇忌按(有下胎作用)"}, {"order": 2, "name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2 分钟", "effect": "调肝脾肾,养血润色", "caution": "孕妇忌按(活血,易致流产)"}, {"order": 3, "name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2 分钟", "effect": "补气血,气色红润", "caution": "孕妇避免强刺激"}]}];
+
+function show(id){
+  ['home','quiz','skin','care','record'].forEach(function(v){
+    document.getElementById('view-'+v).style.display = (v===id) ? 'block' : 'none';
+  });
+  document.getElementById('back').style.display = (id==='home') ? 'none' : 'inline';
+}
+
+document.getElementById('back').addEventListener('click', function(){ show('home'); });
+document.getElementById('entry-quiz').addEventListener('click', function(){ show('quiz'); buildQuiz(); });
+document.getElementById('entry-skin').addEventListener('click', function(){ show('skin'); buildSkin(); });
+document.getElementById('entry-care').addEventListener('click', function(){ show('care'); buildCare(); });
+document.getElementById('entry-record').addEventListener('click', function(){ show('record'); buildRecord(); });
+
+// ===== 体质测评 =====
+var answers = {};
+function buildQuiz(){
+  var box = document.getElementById('quiz-box');
+  box.innerHTML = '';
+  var t = document.createElement('div');
+  t.className = 'section-title';
+  t.textContent = '9 题自测体质(单选)';
+  box.appendChild(t);
+  QUESTIONS.forEach(function(q){
+    var qd = document.createElement('div');
+    qd.className = 'q';
+    var qt = document.createElement('div');
+    qt.className = 'qt';
+    qt.textContent = q.id + '. ' + q.text;
+    qd.appendChild(qt);
+    q.options.forEach(function(o){
+      var op = document.createElement('div');
+      op.className = 'opt';
+      op.textContent = o.text;
+      op.addEventListener('click', function(){
+        answers[q.id] = o.tend;
+        qd.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('sel'); });
+        op.classList.add('sel');
+      });
+      qd.appendChild(op);
+    });
+    box.appendChild(qd);
+  });
+  var btn = document.createElement('button');
+  btn.className = 'submit';
+  btn.textContent = '查看我的体质';
+  btn.addEventListener('click', function(){ showResult(); });
+  box.appendChild(btn);
+}
+
+function showResult(){
+  var score = {};
+  CONS_RESULT.forEach(function(c){ score[c.name] = 0; });
+  QUESTIONS.forEach(function(q){
+    var tend = answers[q.id];
+    if(tend){ tend.forEach(function(t){ if(score[t] !== undefined){ score[t]++; } }); }
+  });
+  var best = null, bestN = -1;
+  for(var k in score){ if(score[k] > bestN){ bestN = score[k]; best = k; } }
+  var result = CONS_RESULT.filter(function(c){ return c.name === best; })[0];
+  localStorage.setItem('beauty_constitution', JSON.stringify({name: result.name, feature: result.feature, beauty: result.beauty, time: new Date().toLocaleDateString()}));
+  var box = document.getElementById('quiz-box');
+  box.innerHTML = '';
+  var card = document.createElement('div');
+  card.className = 'result-card';
+  var rn = document.createElement('div'); rn.className='rn'; rn.textContent='你的体质倾向:' + result.name; card.appendChild(rn);
+  var rf = document.createElement('div'); rf.className='rf'; rf.textContent=result.feature; card.appendChild(rf);
+  var rb = document.createElement('div'); rb.className='rb'; rb.textContent='美容建议:' + result.beauty; card.appendChild(rb);
+  if(result.problems.length > 0){
+    var rp = document.createElement('div'); rp.className='rp'; rp.textContent='你这种体质容易有:' + result.problems.join('、'); card.appendChild(rp);
+  }
+  var back = document.createElement('button'); back.className='submit'; back.textContent='重新测一次';
+  back.addEventListener('click', function(){ answers = {}; buildQuiz(); });
+  card.appendChild(back);
+  box.appendChild(card);
+}
+
+// ===== 皮肤问题 =====
+function buildSkin(){
+  var box = document.getElementById('skin-box');
+  box.innerHTML = '';
+  SKIN.forEach(function(p){
+    var div = document.createElement('div');
+    div.className = 'problem';
+    var head = document.createElement('div');
+    head.className = 'problem-head';
+    var name = document.createElement('span'); name.className='name'; name.textContent=p.name;
+    var arr = document.createElement('span'); arr.className='arrow'; arr.textContent='▶';
+    head.appendChild(name); head.appendChild(arr);
+    head.addEventListener('click', function(){ div.classList.toggle('open'); });
+    var desc = document.createElement('div'); desc.className='problem-desc'; desc.textContent=p.desc;
+    var acuBox = document.createElement('div'); acuBox.className='acupoints';
+    p.acupoints.forEach(function(a){
+      var acu = document.createElement('div'); acu.className='acu';
+      var t1 = document.createElement('div');
+      var n = document.createElement('span'); n.className='acu-name'; n.textContent=a.name;
+      var m = document.createElement('span'); m.className='acu-meridian'; m.textContent=a.meridian;
+      t1.appendChild(n); t1.appendChild(m);
+      var fav = document.createElement('span');
+      fav.className = 'arrow';
+      fav.textContent = '☆';
+      fav.style.cssText = 'float:right;cursor:pointer;color:#c8a84e;font-size:16px';
+      fav.addEventListener('click', function(){
+        var on = toggleFav({name: a.name, detail: a.meridian + ' · ' + a.effect});
+        fav.textContent = on ? '★' : '☆';
+      });
+      t1.appendChild(fav);
+      acu.appendChild(t1);
+      [['位置',a.location],['按法',a.method],['功效',a.effect]].forEach(function(kv){
+        var r = document.createElement('div'); r.className='row';
+        var b = document.createElement('b'); b.textContent=kv[0]+':'; r.appendChild(b);
+        r.appendChild(document.createTextNode(kv[1])); acu.appendChild(r);
+      });
+      var c = document.createElement('div'); c.className='caution'; c.textContent='⚠ '+a.caution; acu.appendChild(c);
+      acuBox.appendChild(acu);
+    });
+    div.appendChild(head); div.appendChild(desc); div.appendChild(acuBox);
+    box.appendChild(div);
+  });
+}
+
+// ===== 日常护理 =====
+function buildCare(){
+  var box = document.getElementById('care-box');
+  box.innerHTML = '';
+  CARE.forEach(function(c){
+    var div = document.createElement('div');
+    div.className = 'problem';
+    var head = document.createElement('div');
+    head.className = 'problem-head';
+    var nameSpan = document.createElement('span');
+    nameSpan.className = 'name';
+    nameSpan.textContent = c.name;
+    var tag = document.createElement('span');
+    tag.className = 'acu-meridian';
+    tag.textContent = c.time + ' · ' + c.duration;
+    var arr = document.createElement('span');
+    arr.className = 'arrow';
+    arr.textContent = '▶';
+    head.appendChild(nameSpan);
+    head.appendChild(tag);
+    var favC = document.createElement('span');
+    favC.className = 'arrow';
+    favC.textContent = '☆';
+    favC.style.cssText = 'cursor:pointer;color:#c8a84e;font-size:16px;margin-right:8px';
+    favC.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var on = toggleFav({name: c.name, detail: c.time + ' · ' + c.duration});
+      favC.textContent = on ? '★' : '☆';
+    });
+    head.appendChild(favC);
+    head.appendChild(arr);
+    head.addEventListener('click', function(){ div.classList.toggle('open'); });
+    var desc = document.createElement('div');
+    desc.className = 'problem-desc';
+    desc.textContent = '顺序:' + c.direction;
+    var acuBox = document.createElement('div');
+    acuBox.className = 'acupoints';
+    c.steps.forEach(function(s){
+      var acu = document.createElement('div');
+      acu.className = 'acu';
+      var t1 = document.createElement('div');
+      var n = document.createElement('span'); n.className='acu-name'; n.textContent='第' + s.order + '步 · ' + s.name;
+      var m = document.createElement('span'); m.className='acu-meridian'; m.textContent=s.meridian;
+      t1.appendChild(n); t1.appendChild(m); acu.appendChild(t1);
+      [['位置', s.location], ['按法', s.method], ['这一步的作用', s.effect]].forEach(function(kv){
+        var r = document.createElement('div'); r.className='row';
+        var b = document.createElement('b'); b.textContent=kv[0]+':'; r.appendChild(b);
+        r.appendChild(document.createTextNode(kv[1])); acu.appendChild(r);
+      });
+      var cw = document.createElement('div'); cw.className='caution'; cw.textContent='⚠ '+s.caution; acu.appendChild(cw);
+      acuBox.appendChild(acu);
+    });
+    div.appendChild(head); div.appendChild(desc); div.appendChild(acuBox);
+    box.appendChild(div);
+  });
+}
+
+// ===== 收藏 =====
+function toggleFav(item){
+  var favs = JSON.parse(localStorage.getItem('beauty_favorites') || '[]');
+  var idx = -1;
+  favs.forEach(function(f, i){ if(f.name === item.name){ idx = i; } });
+  if(idx >= 0){ favs.splice(idx, 1); }
+  else { favs.push(item); }
+  localStorage.setItem('beauty_favorites', JSON.stringify(favs));
+  return idx < 0;
+}
+
+// ===== 我的记录 =====
+function buildRecord(){
+  var box = document.getElementById('record-box');
+  box.innerHTML = '';
+  var cons = localStorage.getItem('beauty_constitution');
+  if(cons){
+    var c = JSON.parse(cons);
+    var t = document.createElement('div'); t.className='section-title'; t.textContent='我的体质'; box.appendChild(t);
+    var card = document.createElement('div'); card.className='result-card';
+    var rn = document.createElement('div'); rn.className='rn'; rn.textContent=c.name; card.appendChild(rn);
+    var rf = document.createElement('div'); rf.className='rf'; rf.textContent=c.feature + '(测于 ' + c.time + ')'; card.appendChild(rf);
+    box.appendChild(card);
+  }
+  var favs = JSON.parse(localStorage.getItem('beauty_favorites') || '[]');
+  var t2 = document.createElement('div'); t2.className='section-title'; t2.textContent='我的收藏(' + favs.length + ')'; box.appendChild(t2);
+  if(favs.length === 0){
+    var ph = document.createElement('div'); ph.className='placeholder'; ph.textContent='还没有收藏,去皮肤问题或日常护理里收藏喜欢的穴位吧'; box.appendChild(ph);
+  } else {
+    favs.forEach(function(f){
+      var item = document.createElement('div'); item.className='problem';
+      var head = document.createElement('div'); head.className='problem-head';
+      var n = document.createElement('span'); n.className='name'; n.textContent=f.name;
+      var del = document.createElement('span'); del.className='arrow'; del.textContent='✕';
+      del.addEventListener('click', function(){ toggleFav(f); buildRecord(); });
+      head.appendChild(n); head.appendChild(del);
+      var d = document.createElement('div'); d.className='problem-desc'; d.textContent=f.detail || '';
+      item.appendChild(head); item.appendChild(d);
+      box.appendChild(item);
+    });
+  }
+  var clear = document.createElement('button'); clear.className='submit';
+  clear.textContent='清空所有记录';
+  clear.addEventListener('click', function(){ localStorage.removeItem('beauty_constitution'); localStorage.removeItem('beauty_favorites'); buildRecord(); });
+  box.appendChild(clear);
+}
+</script>
+</body>
+</html>
