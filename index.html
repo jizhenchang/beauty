@@ -54,7 +54,7 @@ body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f1e8;c
 
 <div class="view" id="view-home">
   <div class="entry" id="entry-photo"><span class="arr">›</span><div class="t">拍照测肤</div><div class="d">拍一张,AI 分析你的皱纹和肤色</div></div>
-  <div class="entry" id="entry-quiz"><span class="arr">›</span><div class="t">中医体质测评</div><div class="d">9 题测出你的体质,给你专属美容建议</div></div>
+  <div class="entry" id="entry-quiz"><span class="arr">›</span><div class="t">中医体质测评</div><div class="d">13 题测出你的体质,给你专属美容建议</div></div>
   <div class="entry" id="entry-skin"><span class="arr">›</span><div class="t">皮肤问题</div><div class="d">长痘/长斑/出油?查该按哪个穴位</div></div>
   <div class="entry" id="entry-care"><span class="arr">›</span><div class="t">日常护理</div><div class="d">面部穴位按摩,日常保养</div></div>
   <div class="entry" id="entry-record"><span class="arr">›</span><div class="t">我的记录</div><div class="d">我的体质、收藏、护理记录</div></div>
@@ -95,7 +95,7 @@ function buildQuiz(){
   box.innerHTML = '';
   var t = document.createElement('div');
   t.className = 'section-title';
-  t.textContent = '9 题自测体质(单选)';
+  t.textContent = '13 题自测体质(单选)';
   box.appendChild(t);
   QUESTIONS.forEach(function(q){
     var qd = document.createElement('div');
