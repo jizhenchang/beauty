@@ -334,8 +334,14 @@ function openCamera(box){
     video.srcObject = stream;
     wrap.appendChild(video);
     var faceFrame = document.createElement('div');
-    faceFrame.style.cssText = 'position:absolute;top:12%;left:50%;transform:translateX(-50%);width:52%;height:58%;border:3px dashed #ffd54f;border-radius:50%;pointer-events:none;';
+    faceFrame.style.cssText = 'position:absolute;top:16%;left:50%;transform:translateX(-50%);width:50%;height:52%;border:3px solid #ffd54f;border-radius:50%;pointer-events:none;';
     wrap.appendChild(faceFrame);
+    var earL = document.createElement('div');
+    earL.style.cssText = 'position:absolute;top:11%;left:26%;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:38px solid #ffd54f;transform:rotate(-28deg);pointer-events:none;';
+    wrap.appendChild(earL);
+    var earR = document.createElement('div');
+    earR.style.cssText = 'position:absolute;top:11%;right:26%;width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:38px solid #ffd54f;transform:rotate(28deg);pointer-events:none;';
+    wrap.appendChild(earR);
     box.appendChild(wrap);
     var shoot = document.createElement('button');
     shoot.className = 'submit';
