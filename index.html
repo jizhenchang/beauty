@@ -400,16 +400,70 @@ function showPhotoResult(box, txt, dataUrl){
   var t2 = document.createElement('div');
   t2.className = 'section-title';
   t2.textContent = '推荐调理';
+  t2.style.fontWeight = 'bold';
+  t2.style.color = '#2d5a3d';
   box.appendChild(t2);
-  var rec = document.createElement('div');
-  rec.className = 'problem-desc';
-  rec.textContent = '根据分析结果,到「皮肤问题」或「日常护理」里找对应的穴位按摩调理方案。';
-  box.appendChild(rec);
+  var recs = recommendFromText(txt);
+  if(recs.length === 0){
+    var rec = document.createElement('div');
+    rec.className = 'problem-desc';
+    rec.textContent = '暂未匹配到具体建议,可到「皮肤问题」「日常护理」自行查看。';
+    box.appendChild(rec);
+  } else {
+    recs.forEach(function(r){
+      var item = document.createElement('div');
+      item.className = 'problem';
+      item.style.cursor = 'pointer';
+      var head = document.createElement('div');
+      head.className = 'problem-head';
+      var name = document.createElement('span');
+      name.className = 'name';
+      name.style.fontWeight = 'bold';
+      name.textContent = '👉 ' + r.skin + (r.care ? ' / ' + r.care : '');
+      var arr = document.createElement('span');
+      arr.className = 'arrow';
+      arr.textContent = '查看 ›';
+      head.appendChild(name);
+      head.appendChild(arr);
+      head.addEventListener('click', function(){ goToSkin(r.skin, r.care); });
+      item.appendChild(head);
+      box.appendChild(item);
+    });
+  }
   var again = document.createElement('button');
   again.className = 'submit';
   again.textContent = '再拍一次';
   again.addEventListener('click', function(){ buildPhoto(); });
   box.appendChild(again);
+}
+
+function recommendFromText(txt){
+  var RECO = [
+    {kw:['法令纹','抬头纹','鱼尾纹','川字纹','皱纹'], skin:'皱纹(法令纹/抬头纹/鱼尾纹)', care:'法令纹淡化'},
+    {kw:['黑眼圈','眼袋'], skin:'黑眼圈/眼袋', care:'眼周护理'},
+    {kw:['暗沉','偏黄','气色','发黄'], skin:'气色差/暗沉', care:'亮肤提气色'},
+    {kw:['痘痘','痤疮','痘'], skin:'痘痘/痤疮', care:null},
+    {kw:['色斑','黄褐斑','长斑'], skin:'色斑/黄褐斑', care:null},
+    {kw:['浮肿','水肿','肿'], skin:'面部浮肿', care:'晨起消水肿'},
+    {kw:['敏感','泛红','红血丝'], skin:'敏感泛红', care:null},
+    {kw:['干燥','起皮','干'], skin:'干燥起皮', care:null},
+    {kw:['出油','油光','油腻'], skin:'出油', care:null}
+  ];
+  var out = [];
+  RECO.forEach(function(r){
+    var hit = r.kw.some(function(k){ return txt.indexOf(k) >= 0; });
+    if(hit){ out.push(r); }
+  });
+  return out;
+}
+
+function goToSkin(skinName, careName){
+  show('skin');
+  buildSkin();
+  document.querySelectorAll('#skin-box .problem').forEach(function(div){
+    var n = div.querySelector('.problem-head .name');
+    if(n && n.textContent === skinName){ div.classList.add('open'); }
+  });
 }
 </script>
 </body>
