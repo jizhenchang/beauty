@@ -301,6 +301,7 @@ function buildRecord(){
 
 // ===== 拍照测肤 =====
 var photoStream = null;
+var facing = 'user';
 function buildPhoto(){
   var box = document.getElementById('photo-box');
   box.innerHTML = '';
@@ -322,7 +323,7 @@ function openCamera(box){
     box.innerHTML = '<div class="placeholder">你的浏览器不支持摄像头,或需要用 HTTPS 打开</div>';
     return;
   }
-  navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}}).then(function(stream){
+  navigator.mediaDevices.getUserMedia({video: {facingMode: facing}}).then(function(stream){
     photoStream = stream;
     box.innerHTML = '';
     var wrap = document.createElement('div');
@@ -342,6 +343,16 @@ function openCamera(box){
       + '</svg>';
     wrap.appendChild(svgWrap);
     box.appendChild(wrap);
+    var toggle = document.createElement('button');
+    toggle.className = 'submit';
+    toggle.style.background = '#6b7a5a';
+    toggle.textContent = (facing === 'user') ? '切换到后置摄像头' : '切换到前置摄像头';
+    toggle.addEventListener('click', function(){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      facing = (facing === 'user') ? 'environment' : 'user';
+      openCamera(box);
+    });
+    box.appendChild(toggle);
     var shoot = document.createElement('button');
     shoot.className = 'submit';
     shoot.textContent = '拍照';
