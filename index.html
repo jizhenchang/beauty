@@ -57,12 +57,14 @@ body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f1e8;c
   <div class="entry" id="entry-skin"><span class="arr">›</span><div class="t">皮肤问题</div><div class="d">长痘/长斑/出油?查该按哪个穴位</div></div>
   <div class="entry" id="entry-care"><span class="arr">›</span><div class="t">日常护理</div><div class="d">面部穴位按摩,日常保养</div></div>
   <div class="entry" id="entry-record"><span class="arr">›</span><div class="t">我的记录</div><div class="d">我的体质、收藏、护理记录</div></div>
+  <div class="entry" id="entry-photo"><span class="arr">›</span><div class="t">拍照测肤</div><div class="d">拍一张,AI 分析你的皱纹和肤色</div></div>
 </div>
 
 <div class="view" id="view-quiz" style="display:none"><div id="quiz-box"></div></div>
 <div class="view" id="view-skin" style="display:none"><div id="skin-box"></div></div>
 <div class="view" id="view-care" style="display:none"><div id="care-box"></div></div>
 <div class="view" id="view-record" style="display:none"><div id="record-box"></div></div>
+<div class="view" id="view-photo" style="display:none"><div id="photo-box"></div></div>
 
 <div class="footer">本内容仅供养生科普参考,不构成医疗建议;穴位按摩仅作日常保健,如有皮肤/健康问题请就医。</div>
 <script>
@@ -70,9 +72,10 @@ var QUESTIONS = [{"id": 1, "text": "你怕冷还是怕热?", "options": [{"text"
 var CONS_RESULT = [{"name": "平和质", "feature": "阴阳气血调和,体态适中、面色红润、精力充沛", "beauty": "体质最均衡,保持规律作息、均衡饮食即可,重点在'维持'而非'纠偏'", "problems": []}, {"name": "气虚质", "feature": "容易累、气短懒言、面色萎黄", "beauty": "补气养血,少熬夜、别过度消耗;护肤重点在'提气色',可多按足三里、三阴交", "problems": ["气色差/暗沉"]}, {"name": "阳虚质", "feature": "怕冷、手脚凉、面色偏白", "beauty": "温阳保暖,少碰寒凉;护肤注意保暖与促进循环,可多按足三里", "problems": ["气色差/暗沉", "面部浮肿"]}, {"name": "阴虚质", "feature": "怕热、口干、皮肤偏干", "beauty": "滋阴润燥,重点保湿;少熬夜、少吃辛辣,多按三阴交", "problems": ["干燥起皮", "皱纹"]}, {"name": "痰湿质", "feature": "困重、皮肤偏油、体型偏胖", "beauty": "化痰祛湿、控油,多运动排湿;可多按阴陵泉、足三里", "problems": ["痘痘/痤疮", "面部浮肿", "出油"]}, {"name": "湿热质", "feature": "易长痘、口苦、皮肤油光", "beauty": "清热祛湿、控痘,饮食清淡;可多按合谷、曲池、内庭", "problems": ["痘痘/痤疮", "出油"]}, {"name": "血瘀质", "feature": "面色晦暗、易长斑", "beauty": "活血化瘀、淡斑,多做面部按摩促循环;可多按血海、太冲、三阴交", "problems": ["色斑/黄褐斑", "黑眼圈/眼袋"]}, {"name": "气郁质", "feature": "易焦虑、爱叹气、情绪低落", "beauty": "疏肝解郁、保持心情舒畅;可多按太冲、印堂", "problems": ["色斑/黄褐斑", "气色差/暗沉"]}, {"name": "特禀质", "feature": "易过敏、皮肤敏感", "beauty": "温和护肤、抗敏为主,避免刺激性产品;穴位按摩也宜轻柔", "problems": ["敏感泛红"]}];
 var SKIN = [{"id": "acne", "name": "痘痘/痤疮", "desc": "多因肺胃积热,可按摩清热穴位辅助调理", "acupoints": [{"name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处,第一、二掌骨之间", "method": "拇指按揉 1-2 分钟", "effect": "面口合谷收,头面疾患要穴,辅助祛痘", "caution": "孕妇忌按(有下胎作用)"}, {"name": "曲池", "meridian": "手阳明大肠经", "location": "屈肘,肘横纹外侧端", "method": "按揉 1-2 分钟", "effect": "清热,用于面部热性痘痘", "caution": "皮肤破损处不按"}, {"name": "内庭", "meridian": "足阳明胃经", "location": "足背第二、三趾间缝纹端", "method": "按揉 1 分钟", "effect": "清胃火,改善胃热引起的面部痤疮", "caution": "皮肤破损处不按"}]}, {"id": "wrinkle", "name": "皱纹(法令纹/抬头纹/鱼尾纹)", "desc": "局部穴位按摩可舒缓面部肌肉、促进循环", "acupoints": [{"name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "缓解鱼尾纹、眼疲劳", "caution": "轻柔按揉,勿用力按压"}, {"name": "印堂", "meridian": "经外奇穴", "location": "两眉之间正中", "method": "向上推按 1 分钟", "effect": "缓解抬头纹、川字纹", "caution": "一般安全"}, {"name": "迎香", "meridian": "手阳明大肠经", "location": "鼻翼外缘中点旁,鼻唇沟中", "method": "按揉 1 分钟", "effect": "舒缓法令纹起点", "caution": "一般安全"}, {"name": "地仓", "meridian": "足阳明胃经", "location": "口角外侧约半指宽处", "method": "按揉 1 分钟", "effect": "缓解口角纹", "caution": "一般安全"}, {"name": "颊车", "meridian": "足阳明胃经", "location": "下颌角前上方,咬牙时咬肌隆起处", "method": "按揉 1 分钟", "effect": "舒缓面颊与法令纹", "caution": "一般安全"}]}, {"id": "spot", "name": "色斑/黄褐斑", "desc": "多与肝郁、血瘀相关,可活血疏肝调理", "acupoints": [{"name": "血海", "meridian": "足太阴脾经", "location": "屈膝,髌骨内上缘上 2 寸", "method": "按揉 2 分钟", "effect": "活血养血,改善色斑、面色萎黄", "caution": "孕妇慎按"}, {"name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2-3 分钟", "effect": "调肝脾肾,女性美容要穴", "caution": "孕妇忌按(活血,易致流产)"}, {"name": "太冲", "meridian": "足厥阴肝经", "location": "足背第一、二跖骨结合部前方凹陷", "method": "按揉 1-2 分钟", "effect": "疏肝解郁,改善肝郁气滞型黄褐斑", "caution": "孕妇慎按"}]}, {"id": "darkcircle", "name": "黑眼圈/眼袋", "desc": "眼周穴位加补肾,改善局部循环与肾虚", "acupoints": [{"name": "攒竹", "meridian": "足太阳膀胱经", "location": "眉头凹陷处", "method": "按揉 1 分钟", "effect": "缓解眼周疲劳、黑眼圈", "caution": "轻柔,勿压眼球"}, {"name": "睛明", "meridian": "足太阳膀胱经", "location": "内眼角稍上方凹陷处", "method": "轻按 1 分钟(勿压眼球)", "effect": "缓解黑眼圈、眼袋", "caution": "轻柔,勿压眼球"}, {"name": "四白", "meridian": "足阳明胃经", "location": "瞳孔直下,眶下孔凹陷处", "method": "轻按 1 分钟", "effect": "改善眼袋、面颊循环", "caution": "轻柔,眼周勿用力"}, {"name": "肾俞", "meridian": "足太阳膀胱经", "location": "腰部第二腰椎棘突下旁开 1.5 寸", "method": "搓揉 2 分钟", "effect": "补肾,改善肾虚型黑眼圈", "caution": "孕妇慎用腰部穴位"}]}, {"id": "swelling", "name": "面部浮肿", "desc": "健脾利水,改善水湿停聚", "acupoints": [{"name": "水分", "meridian": "任脉", "location": "腹部,脐上 1 寸", "method": "轻按 1-2 分钟", "effect": "利水消肿", "caution": "孕妇忌按;饭后半小时内不按"}, {"name": "阴陵泉", "meridian": "足太阴脾经", "location": "小腿内侧,胫骨内侧髁下缘凹陷", "method": "按揉 2 分钟", "effect": "健脾利水,改善浮肿", "caution": "一般安全"}, {"name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2-3 分钟", "effect": "健脾胃,促进水湿运化", "caution": "孕妇避免强刺激"}]}, {"id": "dull", "name": "气色差/暗沉", "desc": "补气血、调和肝脾,改善整体面色", "acupoints": [{"name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2-3 分钟", "effect": "补气血、健脾胃,美容抗衰要穴", "caution": "孕妇避免强刺激"}, {"name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2-3 分钟", "effect": "调肝脾肾,改善肤色", "caution": "孕妇忌按(活血,易致流产)"}, {"name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处", "method": "按揉 1-2 分钟", "effect": "调和气血,提亮面色", "caution": "孕妇忌按(有下胎作用)"}, {"name": "太冲", "meridian": "足厥阴肝经", "location": "足背第一、二跖骨结合部前凹陷", "method": "按揉 1-2 分钟", "effect": "疏肝,气血调和则面色好", "caution": "孕妇慎按"}]}, {"id": "dry", "name": "干燥起皮", "desc": "多因阴虚、津液不足、血虚生燥,宜滋阴养血润肤", "acupoints": [{"name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2-3 分钟", "effect": "滋阴养血,女性美容要穴,润肤", "caution": "孕妇忌按(活血,易致流产)"}, {"name": "太溪", "meridian": "足少阴肾经", "location": "内踝与跟腱之间凹陷处", "method": "按揉 2 分钟", "effect": "补肾阴,肾主水,皮肤得润", "caution": "一般安全"}, {"name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2-3 分钟", "effect": "补气血,气血足则皮肤润泽", "caution": "孕妇避免强刺激"}]}, {"id": "oily", "name": "出油", "desc": "多因湿热、痰湿、脾胃积热,宜清热祛湿控油", "acupoints": [{"name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处", "method": "按揉 1-2 分钟", "effect": "面口合谷收,清热,控油", "caution": "孕妇忌按(有下胎作用)"}, {"name": "曲池", "meridian": "手阳明大肠经", "location": "屈肘,肘横纹外侧端", "method": "按揉 1-2 分钟", "effect": "清热,改善油性皮肤", "caution": "皮肤破损处不按"}, {"name": "内庭", "meridian": "足阳明胃经", "location": "足背第二、三趾间缝纹端", "method": "按揉 1 分钟", "effect": "清胃火,控油", "caution": "皮肤破损处不按"}, {"name": "阴陵泉", "meridian": "足太阴脾经", "location": "小腿内侧,胫骨内侧髁下缘凹陷", "method": "按揉 2 分钟", "effect": "健脾利湿,改善湿盛出油", "caution": "一般安全"}]}, {"id": "sensitive", "name": "敏感泛红", "desc": "多因血热、风热、肺卫不固,宜清热凉血、温和养护", "acupoints": [{"name": "曲池", "meridian": "手阳明大肠经", "location": "屈肘,肘横纹外侧端", "method": "按揉 1-2 分钟", "effect": "清热凉血,缓解泛红", "caution": "皮肤破损处不按"}, {"name": "血海", "meridian": "足太阴脾经", "location": "屈膝,髌骨内上缘上 2 寸", "method": "按揉 2 分钟", "effect": "凉血养血,缓解血热泛红", "caution": "孕妇慎按"}, {"name": "太冲", "meridian": "足厥阴肝经", "location": "足背第一、二跖骨结合部前方凹陷", "method": "按揉 1-2 分钟", "effect": "疏肝清肝热,缓解敏感", "caution": "孕妇慎按"}]}];
 var CARE = [{"name": "全脸提拉", "time": "晚间", "duration": "约 4 分钟", "direction": "从下往上,顺面部向上走", "steps": [{"order": 1, "name": "颊车", "meridian": "足阳明胃经", "location": "下颌角前上方,咬牙时咬肌隆起处", "method": "按揉 1 分钟", "effect": "下颌线起点,向上提拉紧致", "caution": "一般安全"}, {"order": 2, "name": "地仓", "meridian": "足阳明胃经", "location": "口角外侧约半指宽处", "method": "按揉 1 分钟", "effect": "口角向上提,改善嘴角下垂", "caution": "一般安全"}, {"order": 3, "name": "迎香", "meridian": "手阳明大肠经", "location": "鼻翼外缘中点旁,鼻唇沟中", "method": "按揉 1 分钟", "effect": "法令纹起点,顺纹向上推", "caution": "一般安全"}, {"order": 4, "name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "收尾,舒缓全脸", "caution": "轻柔,勿用力按压"}]}, {"name": "眼周护理", "time": "晚间", "duration": "约 4 分钟", "direction": "从内到外,顺眼周走", "steps": [{"order": 1, "name": "攒竹", "meridian": "足太阳膀胱经", "location": "眉头凹陷处", "method": "按揉 1 分钟", "effect": "眉头,舒缓眼疲劳", "caution": "轻柔,勿压眼球"}, {"order": 2, "name": "睛明", "meridian": "足太阳膀胱经", "location": "内眼角稍上方凹陷处", "method": "轻按 1 分钟", "effect": "内眼角,缓解黑眼圈", "caution": "轻柔,勿压眼球"}, {"order": 3, "name": "四白", "meridian": "足阳明胃经", "location": "瞳孔直下,眶下孔凹陷处", "method": "轻按 1 分钟", "effect": "眼下,改善眼袋", "caution": "轻柔,眼周勿用力"}, {"order": 4, "name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "外眼角,舒缓鱼尾纹", "caution": "轻柔,勿用力按压"}]}, {"name": "额头舒缓", "time": "随时", "duration": "约 3 分钟", "direction": "从中间向两侧", "steps": [{"order": 1, "name": "印堂", "meridian": "经外奇穴", "location": "两眉之间正中", "method": "向上推按 1 分钟", "effect": "额头正中,舒缓川字纹", "caution": "一般安全"}, {"order": 2, "name": "攒竹", "meridian": "足太阳膀胱经", "location": "眉头凹陷处", "method": "按揉 1 分钟", "effect": "眉头,舒缓抬头纹", "caution": "轻柔,勿压眼球"}, {"order": 3, "name": "太阳", "meridian": "经外奇穴", "location": "眉梢与外眼角之间向后一横指凹陷处", "method": "按揉 1 分钟", "effect": "额头两侧,放松", "caution": "轻柔,勿用力按压"}]}, {"name": "法令纹淡化", "time": "随时", "duration": "约 3 分钟", "direction": "顺法令纹向上", "steps": [{"order": 1, "name": "迎香", "meridian": "手阳明大肠经", "location": "鼻翼外缘中点旁,鼻唇沟中", "method": "顺纹向上推按 1 分钟", "effect": "法令纹起点", "caution": "一般安全"}, {"order": 2, "name": "地仓", "meridian": "足阳明胃经", "location": "口角外侧约半指宽处", "method": "顺纹向上推按 1 分钟", "effect": "法令纹中段", "caution": "一般安全"}, {"order": 3, "name": "颊车", "meridian": "足阳明胃经", "location": "下颌角前上方,咬牙时咬肌隆起处", "method": "按揉 1 分钟", "effect": "法令纹末端,舒缓", "caution": "一般安全"}]}, {"name": "晨起消水肿", "time": "早晨", "duration": "约 5 分钟", "direction": "先躯干利水,再四肢", "steps": [{"order": 1, "name": "水分", "meridian": "任脉", "location": "腹部,脐上 1 寸", "method": "轻按 1-2 分钟", "effect": "利水消肿的总开关", "caution": "孕妇忌按;饭后半小时内不按"}, {"order": 2, "name": "阴陵泉", "meridian": "足太阴脾经", "location": "小腿内侧,胫骨内侧髁下缘凹陷", "method": "按揉 2 分钟", "effect": "健脾利水", "caution": "一般安全"}, {"order": 3, "name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2 分钟", "effect": "健脾胃,促水湿运化", "caution": "孕妇避免强刺激"}]}, {"name": "亮肤提气色", "time": "早晨/日间", "duration": "约 5 分钟", "direction": "从手到腿,补气血", "steps": [{"order": 1, "name": "合谷", "meridian": "手阳明大肠经", "location": "手背虎口处", "method": "按揉 1-2 分钟", "effect": "面口合谷收,提亮面色", "caution": "孕妇忌按(有下胎作用)"}, {"order": 2, "name": "三阴交", "meridian": "足太阴脾经", "location": "小腿内侧,内踝尖上 3 寸", "method": "按揉 2 分钟", "effect": "调肝脾肾,养血润色", "caution": "孕妇忌按(活血,易致流产)"}, {"order": 3, "name": "足三里", "meridian": "足阳明胃经", "location": "小腿前外侧,外膝眼下 3 寸", "method": "按揉 2 分钟", "effect": "补气血,气色红润", "caution": "孕妇避免强刺激"}]}];
+var DASH_KEY = "sk-ws-H.YIHIIXY.OFkB.MEQCIGAj_aifOrWWhqF7DtzPXQF0iWTxN99MyOd1kaCxHxf0AiBHqd38PMWJKsdizimbNCBH_1_TNGqMoAaOXCraRJKidA";
 
 function show(id){
-  ['home','quiz','skin','care','record'].forEach(function(v){
+  ['home','quiz','skin','care','record','photo'].forEach(function(v){
     document.getElementById('view-'+v).style.display = (v===id) ? 'block' : 'none';
   });
   document.getElementById('back').style.display = (id==='home') ? 'none' : 'inline';
@@ -83,6 +86,7 @@ document.getElementById('entry-quiz').addEventListener('click', function(){ show
 document.getElementById('entry-skin').addEventListener('click', function(){ show('skin'); buildSkin(); });
 document.getElementById('entry-care').addEventListener('click', function(){ show('care'); buildCare(); });
 document.getElementById('entry-record').addEventListener('click', function(){ show('record'); buildRecord(); });
+document.getElementById('entry-photo').addEventListener('click', function(){ show('photo'); buildPhoto(); });
 
 // ===== 体质测评 =====
 var answers = {};
@@ -293,6 +297,119 @@ function buildRecord(){
   clear.textContent='清空所有记录';
   clear.addEventListener('click', function(){ localStorage.removeItem('beauty_constitution'); localStorage.removeItem('beauty_favorites'); buildRecord(); });
   box.appendChild(clear);
+}
+
+// ===== 拍照测肤 =====
+var photoStream = null;
+function buildPhoto(){
+  var box = document.getElementById('photo-box');
+  box.innerHTML = '';
+  var tip = document.createElement('div');
+  tip.className = 'placeholder';
+  tip.textContent = '温馨提示:正对镜头、光线充足、别逆光,拍出来分析更准。';
+  box.appendChild(tip);
+  var btn = document.createElement('button');
+  btn.className = 'submit';
+  btn.textContent = '打开摄像头';
+  btn.addEventListener('click', function(){ openCamera(box); });
+  box.appendChild(btn);
+}
+
+function openCamera(box){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    box.innerHTML = '<div class="placeholder">你的浏览器不支持摄像头,或需要用 HTTPS 打开</div>';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}}).then(function(stream){
+    photoStream = stream;
+    box.innerHTML = '';
+    var video = document.createElement('video');
+    video.autoplay = true;
+    video.playsinline = true;
+    video.style.cssText = 'width:100%;border-radius:12px;background:#000';
+    video.srcObject = stream;
+    box.appendChild(video);
+    var shoot = document.createElement('button');
+    shoot.className = 'submit';
+    shoot.textContent = '拍照';
+    shoot.addEventListener('click', function(){ shootPhoto(box, video); });
+    box.appendChild(shoot);
+  }).catch(function(e){
+    box.innerHTML = '<div class="placeholder">无法打开摄像头:' + e.message + '</div>';
+  });
+}
+
+function shootPhoto(box, video){
+  var canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  var dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+  if(photoStream){ photoStream.getTracks().forEach(function(t){ t.stop(); }); }
+  analyzePhoto(box, dataUrl);
+}
+
+function analyzePhoto(box, dataUrl){
+  box.innerHTML = '';
+  var img = document.createElement('img');
+  img.src = dataUrl;
+  img.style.cssText = 'width:100%;border-radius:12px';
+  box.appendChild(img);
+  var status = document.createElement('div');
+  status.className = 'placeholder';
+  status.textContent = 'AI 分析中,请稍候...';
+  box.appendChild(status);
+  fetch('https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', {
+    method: 'POST',
+    headers: {'Authorization': 'Bearer ' + DASH_KEY, 'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'qwen3-vl-plus',
+      messages: [{role: 'user', content: [
+        {type: 'image_url', image_url: {url: dataUrl}},
+        {type: 'text', text: '你是皮肤分析助手。分析这张面部照片:1)有哪些皱纹(抬头纹/川字纹/法令纹/鱼尾纹等) 2)肤色如何(暗沉/偏黄/色斑/泛红/出油等) 3)用2-3句话总结面部状态,并指出最需要改善的1个方面。简洁回答。'}
+      ]}]
+    })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    var txt = d.choices[0].message.content;
+    showPhotoResult(box, txt, dataUrl);
+  }).catch(function(e){
+    status.textContent = '分析失败:' + e.message;
+  });
+}
+
+function showPhotoResult(box, txt, dataUrl){
+  box.innerHTML = '';
+  var img = document.createElement('img');
+  img.src = dataUrl;
+  img.style.cssText = 'width:100%;border-radius:12px';
+  box.appendChild(img);
+  var t = document.createElement('div');
+  t.className = 'section-title';
+  t.textContent = 'AI 分析结果';
+  box.appendChild(t);
+  var card = document.createElement('div');
+  card.className = 'result-card';
+  card.style.textAlign = 'left';
+  var p = document.createElement('div');
+  p.className = 'rf';
+  p.style.textAlign = 'left';
+  p.style.whiteSpace = 'pre-wrap';
+  p.textContent = txt;
+  card.appendChild(p);
+  box.appendChild(card);
+  var t2 = document.createElement('div');
+  t2.className = 'section-title';
+  t2.textContent = '推荐调理';
+  box.appendChild(t2);
+  var rec = document.createElement('div');
+  rec.className = 'problem-desc';
+  rec.textContent = '根据分析结果,到「皮肤问题」或「日常护理」里找对应的穴位按摩调理方案。';
+  box.appendChild(rec);
+  var again = document.createElement('button');
+  again.className = 'submit';
+  again.textContent = '再拍一次';
+  again.addEventListener('click', function(){ buildPhoto(); });
+  box.appendChild(again);
 }
 </script>
 </body>
