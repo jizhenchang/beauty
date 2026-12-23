@@ -306,7 +306,9 @@ function buildPhoto(){
   box.innerHTML = '';
   var tip = document.createElement('div');
   tip.className = 'placeholder';
-  tip.textContent = '温馨提示:正对镜头、光线充足、别逆光,拍出来分析更准。';
+  tip.style.textAlign = 'left';
+  tip.style.lineHeight = '1.8';
+  tip.innerHTML = '拍照前请注意:<br>① 正对镜头,脸放在屏幕中间<br>② 光线充足,别逆光<br>③ 请关闭美颜(否则测不准)<br>④ 建议用后置摄像头,请人帮拍';
   box.appendChild(tip);
   var btn = document.createElement('button');
   btn.className = 'submit';
@@ -323,12 +325,18 @@ function openCamera(box){
   navigator.mediaDevices.getUserMedia({video: {facingMode: 'user'}}).then(function(stream){
     photoStream = stream;
     box.innerHTML = '';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:100%';
     var video = document.createElement('video');
     video.autoplay = true;
     video.playsinline = true;
     video.style.cssText = 'width:100%;border-radius:12px;background:#000';
     video.srcObject = stream;
-    box.appendChild(video);
+    wrap.appendChild(video);
+    var faceFrame = document.createElement('div');
+    faceFrame.style.cssText = 'position:absolute;top:12%;left:50%;transform:translateX(-50%);width:52%;height:58%;border:3px dashed #ffd54f;border-radius:50%;pointer-events:none;';
+    wrap.appendChild(faceFrame);
+    box.appendChild(wrap);
     var shoot = document.createElement('button');
     shoot.className = 'submit';
     shoot.textContent = '拍照';
@@ -366,7 +374,7 @@ function analyzePhoto(box, dataUrl){
       model: 'qwen3-vl-plus',
       messages: [{role: 'user', content: [
         {type: 'image_url', image_url: {url: dataUrl}},
-        {type: 'text', text: '你是皮肤分析助手。分析这张面部照片:1)有哪些皱纹(抬头纹/川字纹/法令纹/鱼尾纹等) 2)肤色如何(暗沉/偏黄/色斑/泛红/出油等) 3)用2-3句话总结面部状态,并指出最需要改善的1个方面。简洁回答。'}
+        {type: 'text', text: '你是皮肤分析助手。请逐项分析这张面部照片,每项给出【无/轻微/明显】评级,格式如"法令纹:明显":①抬头纹 ②川字纹 ③法令纹 ④鱼尾纹 ⑤黑眼圈/眼袋 ⑥肤色(暗沉/偏黄/色斑/泛红/出油)。最后用一句话指出最需要改善的1项。'}
       ]}]
     })
   }).then(function(r){ return r.json(); }).then(function(d){
