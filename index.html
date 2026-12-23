@@ -333,15 +333,14 @@ function openCamera(box){
     video.style.cssText = 'width:100%;border-radius:12px;background:#000';
     video.srcObject = stream;
     wrap.appendChild(video);
-    var faceFrame = document.createElement('div');
-    faceFrame.style.cssText = 'position:absolute;top:16%;left:50%;transform:translateX(-50%);width:50%;height:58%;border:3px dashed #ffd54f;border-radius:50%;pointer-events:none;';
-    wrap.appendChild(faceFrame);
-    var earL = document.createElement('div');
-    earL.style.cssText = 'position:absolute;top:38%;left:22%;width:26px;height:36px;border:3px dashed #ffd54f;border-left:none;border-radius:0 50% 50% 0;pointer-events:none;';
-    wrap.appendChild(earL);
-    var earR = document.createElement('div');
-    earR.style.cssText = 'position:absolute;top:38%;right:22%;width:26px;height:36px;border:3px dashed #ffd54f;border-right:none;border-radius:50% 0 0 50%;pointer-events:none;';
-    wrap.appendChild(earR);
+    var svgWrap = document.createElement('div');
+    svgWrap.style.cssText = 'position:absolute;top:10%;left:50%;transform:translateX(-50%);width:58%;height:72%;pointer-events:none;';
+    svgWrap.innerHTML = '<svg viewBox="0 0 300 340" width="100%" height="100%" style="display:block">'
+      + '<ellipse cx="150" cy="170" rx="88" ry="125" fill="none" stroke="#ffd54f" stroke-width="3" stroke-dasharray="10 7"/>'
+      + '<path d="M64 116 Q26 130 64 148" fill="none" stroke="#ffd54f" stroke-width="3" stroke-dasharray="10 7"/>'
+      + '<path d="M236 116 Q274 130 236 148" fill="none" stroke="#ffd54f" stroke-width="3" stroke-dasharray="10 7"/>'
+      + '</svg>';
+    wrap.appendChild(svgWrap);
     box.appendChild(wrap);
     var shoot = document.createElement('button');
     shoot.className = 'submit';
